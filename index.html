@@ -194,6 +194,26 @@ const courses = {
       title: '3. Poema, papel o tijeras',
       description: 'Practica los sustantivos, distingue tipos de texto y comprende un poema.',
       activities: {
+  'Campos semánticos': [
+    ['Trompeta, violín, tambor.', '¿A qué campo semántico pertenecen?', ['Instrumentos musicales', 'Transportes', 'Prendas de vestir'], 'Las tres palabras nombran instrumentos musicales.'],
+    ['Naranja, pera, gorra.', '¿Qué palabra sobra en el campo semántico de las frutas?', ['Gorra', 'Pera', 'Naranja'], 'Una gorra es una prenda. Las otras palabras nombran frutas.'],
+    ['Hospital, biblioteca, museo.', '¿Qué palabra puede unirse al grupo de los edificios?', ['Colegio', 'Montaña', 'Bicicleta'], 'Un colegio puede ser un edificio, como los otros tres.'],
+    ['Busca el campo semántico de los colores.', '¿Qué grupo corresponde?', ['Verde, rojo, violeta', 'Corto, alto, ancho', 'Dulce, salado, amargo'], 'Verde, rojo y violeta nombran colores.'],
+    ['Hay palabras que comparten parte de su forma y otras que se agrupan por su significado.', '¿Qué trío pertenece al campo semántico de las profesiones?', ['Cocinero, dentista, jardinera', 'Flor, florero, florista', 'Mar, marinero, submarino'], 'Cocinero, dentista y jardinera son profesiones. No necesitan parecerse al escribirse.'],
+    ['Violín, flauta, piano y pelota.', '¿Qué palabra pertenece a otro campo semántico?', ['Pelota', 'Flauta', 'Piano'], 'La pelota se usa en juegos y deportes. Las otras palabras son instrumentos.'],
+    ['Baloncesto, natación, ciclismo.', '¿Qué palabra añadirías al grupo?', ['Tenis', 'Tijeras', 'Trucha'], 'El tenis también es un deporte.'],
+    ['Diciembre, abril, martes.', '¿Qué palabra sobra en el campo semántico de los meses?', ['Martes', 'Abril', 'Diciembre'], 'Martes es un día de la semana. Abril y diciembre son meses.']
+  ],
+  'Sustantivos colectivos': [
+    ['Varias ovejas pastan juntas.', '¿Cómo llamamos al grupo con un solo sustantivo?', ['Rebaño', 'Ramo', 'Bosque'], 'Un rebaño es un grupo de ovejas u otros animales de ganado.'],
+    ['Un grupo de islas está cerca de la costa.', '¿Cuál es el sustantivo colectivo?', ['Archipiélago', 'Isla', 'Montaña'], 'Un archipiélago es un conjunto de islas.'],
+    ['Los músicos tocan juntos en el auditorio.', '¿Qué sustantivo puede nombrar a todo el grupo?', ['Orquesta', 'Violín', 'Escenario'], 'Una orquesta está formada por músicos que tocan juntos.'],
+    ['El buzo vio un banco cerca de las rocas.', 'Si banco es un sustantivo colectivo en esta oración, ¿qué vio?', ['Un grupo de peces', 'Un solo pez', 'Un asiento'], 'En este contexto, banco nombra a muchos peces que nadan juntos.'],
+    ['En la maceta hay una flor. En el jarrón hay varias flores juntas.', '¿Qué palabra nombra el conjunto de flores?', ['Ramo', 'Flor', 'Pétalo'], 'Ramo nombra un conjunto. Flor nombra un solo elemento.'],
+    ['«El equipo ganó el partido».', '¿Por qué equipo es un sustantivo colectivo?', ['Está en singular y nombra a un grupo de jugadores', 'Está en plural', 'Nombra a un solo jugador'], 'Un sustantivo colectivo puede estar en singular y nombrar a varios seres a la vez.'],
+    ['Pino, rama, bosque.', '¿Qué palabra nombra un conjunto de árboles?', ['Bosque', 'Pino', 'Rama'], 'Bosque puede nombrar un conjunto de árboles.'],
+    ['En la plaza hay una multitud.', '¿Qué nombra el colectivo multitud?', ['Muchas personas reunidas', 'Una persona sola', 'Un grupo de montañas'], 'Multitud está en singular y puede nombrar un grupo numeroso de personas.']
+  ],
   'Lecturas comprensivas': [
     ['En un rincón de mi escuela,\nun libro quiso volar.\nAbrió sus alas de papel\ny me invitó a imaginar.', '¿Qué son las «alas de papel» del libro?', ['Sus páginas', 'Dos plumas', 'La mesa'], 'El poema imagina las páginas abiertas como si fueran alas.'],
     ['En un rincón de mi escuela,\nun libro quiso volar.\nAbrió sus alas de papel\ny me invitó a imaginar.', '¿Qué versos terminan con palabras que riman?', ['El segundo y el cuarto', 'El primero y el tercero', 'El primero y el segundo'], 'Volar e imaginar comparten la terminación -ar.'],
@@ -256,6 +276,7 @@ const courses = {
   ]
 }
 const icons = {
+  'Campos semánticos': 7, 'Sustantivos colectivos': 6,
   'Lecturas comprensivas': 4, 'Ortografía': 5, 'Sustantivos': 6,
   'Tipos de texto': 7, 'Completa el poema': 3, 'Escribe tu poema': 3, 'Tipos de rima': 3, 'Detective de faltas': 6, 'Ordena los versos': 8, 'Dictado en audio': 8, 'Teoría': 9
 }
@@ -496,6 +517,8 @@ byId('sound').onclick = () => {
   if (!soundOn) stopAudio()
 }
 const descriptions = {
+  'Campos semánticos':'Agrupa palabras por su significado y detecta la intrusa.',
+  'Sustantivos colectivos':'Encuentra la palabra que nombra a todo un grupo.',
   'Lecturas comprensivas':'Lee un poema y descubre sus pistas.',
   'Ortografía':'Elige la forma correcta de escribir.',
   'Sustantivos':'Reconoce nombres, género y número.',
@@ -595,7 +618,7 @@ for (let course = 1; course <= 6; course++) {
 function pickRandomActivity(bank, previous) {
   let bag = randomBags.get(bank)
   if (!bag?.length) {
-    bag = shuffled(Object.keys(bank).filter(name => Object.hasOwn(progressRoutes, name) && bank[name].length))
+    bag = shuffled(Object.keys(bank).filter(name => bank[name].length))
     randomBags.set(bank, bag)
   }
   const next = bag.findIndex(name => name !== previous)
@@ -616,7 +639,7 @@ function selectUnit(unit, course, unitIndex) {
   const drawLinks = () => {
   byId('level-help').textContent = levelHelp[level]
   nav.replaceChildren()
-  if (Object.keys(activities).some(name => Object.hasOwn(progressRoutes, name) && activities[name].length)) {
+  if (Object.keys(activities).some(name => activities[name].length)) {
     const random = button('Actividad al azar', () => {
       const name = pickRandomActivity(activities, active)
       if (!name) return
@@ -808,6 +831,10 @@ function render() {
   if (active === 'Teoría') {
     paragraph('Los sustantivos', 'h3')
     paragraph('Nombran personas, animales, lugares o cosas. Los comunes, como ciudad, sirven para cualquier miembro de un grupo. Los propios, como Cartagena, identifican a uno en particular y empiezan con mayúscula.')
+    paragraph('Campos semánticos', 'h3')
+    paragraph('Un campo semántico reúne palabras que comparten una parte de su significado. Camisa, abrigo y falda son prendas de vestir.')
+    paragraph('Sustantivos individuales y colectivos', 'h3')
+    paragraph('Un sustantivo individual nombra un elemento, como árbol. Un sustantivo colectivo puede estar en singular y nombrar un grupo, como bosque.')
     paragraph('Literatura e instrucciones', 'h3')
     paragraph('Un cuento narra una historia. Un poema puede jugar con el ritmo y las imágenes. Las instrucciones explican cómo realizar una tarea.')
     paragraph('Versos y rima', 'h3')
