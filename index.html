@@ -178,6 +178,7 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 <section id="activity" hidden><button id="switch">Cambiar de juego</button><h2 id="title" tabindex="-1"></h2><div id="exercise"></div><p id="feedback" role="status"></p></section>
 </div></main>
 <footer><strong>★ El secreto de las palabras</strong><span>Lee. Escucha. Descubre.</span><span>Creador: Carlos Mercader Conesa</span><a href="https://svpaulcarapps.github.io/aventuras-matematicas/"><img src="https://svpaulcarapps.github.io/aventuras-matematicas/assets/art/oaoa-logo-v5.webp" alt="" width="28" height="28"> Aventuras Matemáticas ↗</a></footer>
+<script src="unidades-iniciales.js?v=1"></script>
 <script>
 const byId = id => document.getElementById(id)
 const button = (label, action) => {
@@ -188,8 +189,7 @@ const button = (label, action) => {
 }
 const courses = {
   3: [
-    { title: '1. Lenguas por el mundo' },
-    { title: '2. Universo avatar' },
+    ...initialLanguageUnits,
     {
       title: '3. Poema, papel o tijeras',
       description: 'Practica los sustantivos, distingue tipos de texto y comprende un poema.',
@@ -276,6 +276,8 @@ const courses = {
   ]
 }
 const icons = {
+  'Sinónimos y antónimos': 6, 'Mensajes y señales': 8, 'Lenguas y lugares': 4,
+  'Adjetivos en acción': 6, 'Pon el punto': 5, 'Palabras grandes y pequeñas': 7, 'Describe tu avatar': 3,
   'Campos semánticos': 7, 'Sustantivos colectivos': 6,
   'Lecturas comprensivas': 4, 'Ortografía': 5, 'Sustantivos': 6,
   'Tipos de texto': 7, 'Completa el poema': 3, 'Escribe tu poema': 3, 'Tipos de rima': 3, 'Detective de faltas': 6, 'Ordena los versos': 8, 'Dictado en audio': 8, 'Teoría': 9
@@ -517,6 +519,13 @@ byId('sound').onclick = () => {
   if (!soundOn) stopAudio()
 }
 const descriptions = {
+  'Sinónimos y antónimos':'Encuentra palabras parecidas y contrarias.',
+  'Mensajes y señales':'Descubre quién habla, qué cuenta y cómo llega el mensaje.',
+  'Lenguas y lugares':'Relaciona lenguas y comunidades autónomas.',
+  'Adjetivos en acción':'Elige palabras que describen personas, animales y cosas.',
+  'Pon el punto':'Separa las oraciones y empieza con mayúscula.',
+  'Palabras grandes y pequeñas':'Distingue diminutivos y aumentativos.',
+  'Describe tu avatar':'Escribe y revisa la descripción de un personaje.', 
   'Campos semánticos':'Agrupa palabras por su significado y detecta la intrusa.',
   'Sustantivos colectivos':'Encuentra la palabra que nombra a todo un grupo.',
   'Lecturas comprensivas':'Lee un poema y descubre sus pistas.',
@@ -624,7 +633,9 @@ function pickRandomActivity(bank, previous) {
   const next = bag.findIndex(name => name !== previous)
   return bag.splice(Math.max(0, next), 1)[0]
 }
+let currentTheory
 function selectUnit(unit, course, unitIndex) {
+  currentTheory = unit.theory
   selectedCourse = course
   stopAudio()
   byId('activity').hidden = true
@@ -809,6 +820,32 @@ function render() {
   byId('title').textContent = active
   feedback.textContent = ''
   exercise.replaceChildren()
+  if (active === 'Describe tu avatar') {
+    paragraph('Inventa un personaje. Preséntalo y describe su aspecto, su ropa, su forma de ser y algo que le guste hacer.')
+    const label = document.createElement('label')
+    label.textContent = 'Tu descripción'
+    const draft = document.createElement('textarea')
+    draft.rows = 6
+    label.append(draft)
+    exercise.append(label, button('Escuchar mi descripción', () => {
+      if (draft.value.trim()) speak(draft.value)
+      else feedback.textContent = 'Escribe una descripción para poder escucharla.'
+    }))
+    paragraph('Antes de terminar', 'h3')
+    for (const item of [
+      'He presentado al personaje.',
+      'He descrito su aspecto, su ropa y su carácter.',
+      'He añadido una afición o un detalle especial.',
+      'He revisado los puntos y las mayúsculas.'
+    ]) {
+      const check = document.createElement('input')
+      check.type = 'checkbox'
+      const row = document.createElement('label')
+      row.append(check, document.createTextNode(' ' + item))
+      exercise.append(row)
+    }
+    return
+  }
   if (active === 'Escribe tu poema') {
     addExerciseArt(exercise, 'lectura-biblioteca.jpg')
     paragraph('Imagina que un objeto del colegio cobra vida. Escribe cuatro versos que cuenten lo que hace.')
@@ -829,6 +866,13 @@ function render() {
     return
   }
   if (active === 'Teoría') {
+    if (currentTheory) {
+      for (const [heading, explanation] of currentTheory) {
+        paragraph(heading, 'h3')
+        paragraph(explanation)
+      }
+      return
+    }
     paragraph('Los sustantivos', 'h3')
     paragraph('Nombran personas, animales, lugares o cosas. Los comunes, como ciudad, sirven para cualquier miembro de un grupo. Los propios, como Cartagena, identifican a uno en particular y empiezan con mayúscula.')
     paragraph('Campos semánticos', 'h3')
