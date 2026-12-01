@@ -473,7 +473,7 @@ async function showRanking() {
     const activeRows = result.rows.filter(row => row.played > 0)
     rankStatus.textContent = activeRows.length ? '' : 'Aún no hay puntos con estos filtros. ¡Puedes empezar tú!'
     const own = result.rows.find(row => row.own)
-    if (own) rankResults.append(coinBadge((own.walletCorrect ?? own.correct) * 10))
+    if (own) rankResults.append(coinBadge(own.walletCoins ?? (own.walletCorrect ?? own.correct) * 10))
     const table = document.createElement('ol')
     table.className = 'ranking-table'
     activeRows.forEach((row,index) => {
@@ -597,14 +597,16 @@ function completeRun() {
     status.replaceChildren(document.createTextNode('Guardando en Lengua…'))
     try {
       const result = await progressRpc('saveLengua', body)
-      status.replaceChildren(document.createTextNode('Partida guardada. '), coinBadge(body.correct * 10, 'monedas ganadas'))
-      window.svpCelebrateCoins?.(body.id, body.correct * 10)
+      const coins = result.run?.coins ?? body.correct * 10
+      status.replaceChildren(document.createTextNode('Partida guardada. '))
+      if (coins > 0) status.append(coinBadge(coins, coins === 1 ? 'moneda ganada' : 'monedas ganadas'))
+      window.svpCelebrateCoins?.(body.id, coins)
       if (result.run && Number.isFinite(result.run.points)) {
         const seconds = Math.round(body.elapsedMs / 1000)
         status.append(document.createTextNode(' · ' + seconds + ' s · ' + result.run.points + ' puntos' + (result.run.bonus ? ' (+' + result.run.bonus + ' por rapidez)' : '')))
       }
       const own = result.rows.find(row => row.own)
-      if (own) status.append(document.createTextNode(' '), coinBadge(own.correct * 10, 'monedas en total'))
+      if (own) status.append(document.createTextNode(' '), coinBadge(own.walletCoins ?? (own.walletCorrect ?? own.correct) * 10, 'monedas en total'))
     } catch {
       status.replaceChildren(document.createTextNode('No se pudo guardar la partida. '), button('Reintentar', save))
     }
