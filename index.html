@@ -93,6 +93,12 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 @keyframes cheer-avatar{0%{transform:translateY(9px) scale(.8)}55%{transform:translateY(-5px) scale(1.08)}100%{transform:none}}
 @keyframes cheer-stars{0%{opacity:0;transform:scale(.5) rotate(-12deg)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.celebration .completion-avatar,.celebration-stars,.completion-avatar .sprite-frame{animation:none!important}.completion-avatar .sprite-frame:first-child{visibility:visible!important}}
+.activity-scene{--scene-bg:#fff0c9;--scene-edge:#d6a757;display:grid;grid-template-columns:37% 1fr;align-items:end;overflow:hidden;width:min(100%,34rem);margin:.65rem 0 1rem;border:1px solid var(--scene-edge);border-radius:16px;background:radial-gradient(ellipse at 30% 42%,#fff9e7 0%,transparent 68%),var(--scene-bg);box-shadow:0 3px 0 color-mix(in srgb,var(--scene-edge),transparent 65%)}
+.activity-scene[data-scene="dictado"]{--scene-bg:#dbeefa;--scene-edge:#8eb8dc}
+.activity-scene[data-scene="rimas"]{--scene-bg:#eee1fa;--scene-edge:#b49bd3}
+.activity-scene[data-scene="orden"]{--scene-bg:#e1f1d3;--scene-edge:#a8bd87}
+.activity-scene img{display:block;width:100%;height:auto;max-height:8.1rem;object-fit:contain;object-position:center bottom}
+.activity-scene svg{display:block;width:100%;height:auto;max-height:8.3rem}
 .exercise-illustration{display:block;width:min(100%,520px);aspect-ratio:3/1;object-fit:cover;border-radius:14px;margin:.7rem 0}
 .dictation-controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.5rem}
 .dictation-status{min-height:1.4em;margin:.25rem 0}
@@ -847,6 +853,22 @@ function paragraph(value, tag = 'p') {
   element.textContent = value
   exercise.append(element)
 }
+function addActivityScene(container, scene) {
+  const motifs = {
+    fichas: '<g transform="rotate(-9 96 63)"><rect x="49" y="43" width="57" height="48" rx="8" fill="#ffe873"/><path d="M66 64h21m-10-10v20" stroke="#996939"/></g><g transform="rotate(9 131 68)"><rect x="111" y="60" width="56" height="39" rx="7" fill="#8fe0dc"/><path d="m125 79 9 8 18-17" stroke="#387f83"/></g><path fill="#fa9a7e" d="m64 101 111-65 6 10-111 66-15 2Z"/><path fill="#fff2c6" d="m55 114 9-13 6 11Z"/>',
+    diario: '<path fill="#f3bd71" d="M40 43q37-18 68 3 35-20 70-3l1 58q-36-14-71 7-35-20-68-5Z"/><path fill="#fff8db" d="M38 31q42-13 70 10 31-23 71-9v57q-42-10-71 12-29-22-70-11Z"/><path d="M108 41v60m-55-52q22-4 40 6m-40 8q23-4 40 7m31-14q15-9 37-6m-37 18q16-10 37-7" stroke="#ab866a"/><path fill="#ed9674" d="m126 82 44-56 12 9-45 56-15 9Z"/><path fill="#f6ddb0" d="m122 100 4-18 11 9Z"/>',
+    dictado: '<path fill="#fdfcf8" d="M64 65a44 44 0 0 1 88 0v13h-14V65a30 30 0 0 0-60 0v13H64Z"/><rect x="54" y="65" width="27" height="40" rx="11" fill="#93b9f1"/><rect x="137" y="65" width="27" height="40" rx="11" fill="#93b9f1"/><path d="M167 98q0 17-28 17h-9" stroke="#48547c"/><ellipse cx="123" cy="115" rx="9" ry="5" fill="#ffb987"/><path d="M93 78v12m10-19v25m11-30v34m11-25v17" stroke="#9675c7"/>',
+    rimas: '<path fill="#efb1d5" d="M43 40q0-12 13-12h57q13 0 13 12v23q0 12-13 12H76L60 86l2-11h-6q-13 0-13-12Z"/><path fill="#86d5db" d="M104 72q0-12 13-12h50q13 0 13 12v22q0 12-13 12h-2l3 11-16-11h-35q-13 0-13-12Z"/><path d="M75 58V44l13-4v14m42 35V77l15-3v12" stroke="#48436c"/><ellipse cx="70" cy="59" rx="5" ry="3" fill="#51426d"/><ellipse cx="84" cy="55" rx="4" ry="3" fill="#51426d"/><ellipse cx="125" cy="91" rx="5" ry="3" fill="#51426d"/><ellipse cx="140" cy="88" rx="5" ry="3" fill="#51426d"/>',
+    orden: '<g transform="rotate(-9 70 67)"><rect x="44" y="37" width="53" height="53" rx="7" fill="#ffdb8d"/><circle cx="70" cy="63" r="13" fill="#fff5c3"/></g><g transform="rotate(5 114 79)"><rect x="88" y="52" width="53" height="53" rx="7" fill="#c6e8a7"/><path d="m113 65 13 24h-26Z" fill="#eaf7d6"/></g><g transform="rotate(10 161 67)"><rect x="136" y="39" width="53" height="53" rx="7" fill="#9dd8ed"/><path d="M151 55h21v21h-21z" fill="#e6f4fb"/></g>'
+  }
+  if (!Object.hasOwn(motifs,scene)) return
+  const sceneArt = document.createElement('figure')
+  sceneArt.className = 'activity-scene'
+  sceneArt.dataset.scene = scene
+  sceneArt.setAttribute('aria-hidden','true')
+  sceneArt.innerHTML = '<img src="ninos-leyendo.png" alt="" width="160" height="105" decoding="async" draggable="false"><svg viewBox="0 0 220 132" focusable="false" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#55405a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="113" cy="116" rx="88" ry="7" fill="#ad8e93" opacity=".17" stroke="none"/><path d="M27 67v13m-6-7h12m161-23v14m-7-7h14m-52-43v10m-5-5h10" stroke="#ac7e6a" opacity=".7"/>' + motifs[scene] + '</g></svg>'
+  container.append(sceneArt)
+}
 function addExerciseArt(container, file) {
   const image = document.createElement('img')
   image.src = file
@@ -987,6 +1009,7 @@ function renderLanternMission() {
       function refresh(){list.replaceChildren();picked.forEach(i=>make('li',scenes[i][1],list));[2,0,1].forEach((i,j)=>controls[j].disabled=picked.includes(i));undo.disabled=!picked.length}
       refresh()
     } else if(stage===2){
+      addActivityScene(tray,'fichas')
       make('p','Forma el nombre del objeto que deja los lápices con punta. Pulsa dos fichas en orden.',tray)
       const word=make('output','Tu palabra: …',tray);word.className='lantern-word';word.setAttribute('aria-live','polite')
       const selected=[]
@@ -1010,6 +1033,7 @@ function renderLanternMission() {
         make('small',caption,control);tiles.append(control)
       }
     } else {
+      addActivityScene(tray,'diario')
       make('p','Inventa una anécdota en tres frases, en primera persona. No escribas nombres completos ni datos personales: el texto no se guarda.',tray)
       const label=make('label','Mi anécdota',tray);const draft=make('textarea','',label);draft.className='lantern-note';draft.rows=4
       tray.append(button('Revisar mi página',()=>{result.textContent=draft.value.trim()?'Comprueba: ¿usaste la primera persona? ¿Se entiende cuándo pasó, qué ocurrió y cómo terminó?':'Escribe al menos una frase.'}),button('Volver a jugar',()=>{first.length=0;stage=0;go()}))
@@ -1103,6 +1127,7 @@ function render() {
       addReplay('Volver a practicar')
       return
     }
+    addActivityScene(exercise,'dictado')
     const sentence = queue[round]
     const recording = activities[active].indexOf(sentence) + 1
     const audioStatus = document.createElement('p')
@@ -1179,6 +1204,7 @@ function render() {
   }
   paragraph('Reto ' + (round + 1) + ' de ' + questions.length)
   if (active === 'Ordena los versos') {
+    addActivityScene(exercise,'orden')
     const [prompt, verses] = questions[round]
     paragraph(prompt)
     const chosen = []
@@ -1206,6 +1232,7 @@ function render() {
     }), document.createTextNode(' '), button('Reiniciar orden', render))
     return
   }
+  if (active === 'Tipos de rima') addActivityScene(exercise,'rimas')
   const [text, question, options, explanation, correction] = questions[round]
   const illustration = {'Campos semánticos':'campos-ilustracion.jpg', 'Detective de faltas':'detective-ilustracion.jpg'}[active]
   if (illustration) {
