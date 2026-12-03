@@ -120,6 +120,32 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 #games a,#games button{min-height:152px;padding:1.1rem;justify-content:flex-start;text-align:left;gap:14px}
 #games .glyph{width:3.75rem;height:3.75rem}
 .game-card-copy{display:grid;gap:.4rem}.game-card-copy strong{font-size:1.25rem;line-height:1.15}.game-card-copy small{font-size:.9rem;font-weight:500;color:#354c64}
+/* Ilustraciones y controles de la misión de Lengua de 3.º */
+.lantern-picture{display:block;width:100%;aspect-ratio:4/3;background:#e6d9bb url('linterna-vinetas-v2.webp') no-repeat;background-size:200% 200%;border-radius:.55rem;border:1px solid #c79443}
+.lantern-picture[data-scene="huerto"]{background-position:0 0}.lantern-picture[data-scene="apagado"]{background-position:100% 0}.lantern-picture[data-scene="camino"]{background-position:0 100%}.lantern-picture[data-scene="dibujo"]{background-position:100% 100%}
+.lantern-v2 .lantern-hunt.lantern-interactive-picture{display:block;position:relative;padding:0;aspect-ratio:4/3;min-height:0;max-width:38rem;width:100%;margin-inline:auto}
+.lantern-interactive-picture>.lantern-picture{border:0;height:100%}
+.lantern-interactive-picture .lantern-spot{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-height:44px;min-width:44px;background:#ffe9af;color:#162b47;border:3px solid #162b47;box-shadow:0 2px 6px #142c47a6;border-radius:50%;font-weight:900;padding:.2rem;margin:0}
+.lantern-interactive-picture .lantern-spot[aria-pressed=true]{background:#98e6a8}
+.lantern-v2 .lantern-comic-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr))}
+.lantern-comic-tiles button .lantern-picture{margin-bottom:.4rem}
+.lantern-character-scene{max-width:24rem}
+
+.lantern-v2{--lantern-hunt-art:none;--lantern-header-art:none}
+.lantern-v2 .lantern-world-header{background:var(--lantern-header-art) center/cover,#f8eaca;display:flex;align-items:center;gap:.7rem;min-height:84px}
+.lantern-world-header img{width:96px;height:66px;object-fit:contain;flex:none}
+.lantern-world-header p{margin:.25rem 0 0;font-size:.86rem}
+.lantern-local-notice{font-size:.88rem}
+.lantern-tile-grid,.lantern-hunt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.6rem;margin:.5rem 0}
+.lantern-hunt{background:var(--lantern-hunt-art) center/cover,linear-gradient(175deg,#afdaf4 16%,#c9e6ae 16% 67%,#efd3a3 67%);border:2px solid #456b76;border-radius:1rem;padding:.7rem}
+.lantern-hunt .lantern-tile,.lantern-tile-grid .lantern-tile{min-height:72px;margin:0;text-align:center;display:grid;justify-items:center;align-content:center;line-height:1.15;background:#fff7de;color:#172e47;border:2px solid #294c69;padding:.5rem}
+.lantern-hunt .lantern-tile[aria-pressed=true]{background:#9ce3b9;box-shadow:inset 0 0 0 3px #237657}
+.lantern-tile small{font-size:.77rem;display:block;margin:.2rem 0;color:inherit}
+.lantern-sprite{width:3.4rem;line-height:0;display:block;margin:auto}
+.lantern-sprite svg{width:100%;height:auto;shape-rendering:geometricPrecision}
+.lantern-word{display:block;font-weight:800;font-size:1.15rem;min-height:2em}
+.lantern-v2 blockquote{margin:.2rem 0 .65rem;padding:.55rem .8rem;border-left:4px solid #d58b18;background:#fff5d5;color:#142c47}
+.lantern-v2 button:focus-visible{outline:3px solid #0079a4;outline-offset:3px}
 </style>
 
 <style>
@@ -866,101 +892,131 @@ function addReplay(label) {
 }
 function renderLanternMission() {
   const box = document.createElement('section')
-  box.className = 'lantern-mission'
+  box.className = 'lantern-mission lantern-v2'
   const make = (tag, text, into = box) => {
-    const node = document.createElement(tag)
-    node.textContent = text
-    into.append(node)
+    const node = document.createElement(tag); node.textContent = text; into.append(node); return node
+  }
+  const glyphs = {
+    linterna:'<path fill="#ffda71" d="M37 20 57 9v32L37 29z"/><path fill="#65c8e1" d="M5 18h16v-6h16v26H21v-6H5z"/><path d="M10 22h8"/>',
+    cuaderno:'<path fill="#f3b84d" d="M10 7h30l9 8v29H10z"/><path fill="#fff0bd" d="M17 8h23l9 8v25H17z"/><path d="M24 23h18m-18 7h15m-15 6h12"/>',
+    regadera:'<path fill="#5ed698" d="M17 21h27v19H17zM17 30l-9-9H4v-6h7l12 12M43 23h10v12H43z"/><path d="M25 21v-8h14v8"/>',
+    maceta:'<path fill="#d97c57" d="M13 21h35l-5 23H18z"/><path fill="#ffb56a" d="M10 15h41v9H10z"/>',
+    cobertizo:'<path fill="#5d7ca7" d="M8 21 29 6l23 15v23H8z"/><path fill="#253c61" d="M21 25h17v19H21z"/><path fill="#ffdb72" d="M26 14h7v7h-7z"/>',
+    dibujo:'<path fill="#ffe5aa" d="M8 8h33v33H8z"/><path fill="#5ac482" d="m13 34 8-14 8 9 5-6 8 11z"/><path fill="#e88372" d="m31 35 17-22 6 6-16 20z"/>',
+    grupo:'<path fill="#f3b84d" d="M11 16h12v10H11zM34 12h12v10H34z"/><path fill="#78d3e6" d="M7 29h20v14H7zM30 26h20v17H30z"/><path d="M4 10h10m-5-5v10"/>',
+  }
+  function art(key) {
+    const image=document.createElement('span');image.className='lantern-sprite';image.setAttribute('aria-hidden','true')
+    image.innerHTML='<svg viewBox="0 0 60 50" focusable="false"><g stroke="#162b47" stroke-width="2.6" stroke-linejoin="round">'+glyphs[key]+'</g></svg>'
+    image.dataset.sprite=key
+    return image
+  }
+  function scenePicture(key) {
+    const node=document.createElement('span')
+    node.className='lantern-picture';node.dataset.scene=key;node.setAttribute('aria-hidden','true')
     return node
   }
-  const stories = [
-    'Llevé una linterna al huerto del colegio.',
-    'Se apagó la luz del cobertizo.',
-    'Dibujé lo ocurrido en mi cuaderno.'
-  ]
-  const pages = [
-    ['Reconstruye la historia', ['Qué ocurrió primero', 'Qué cambió después', 'Cómo acabó'], 'Ejemplo: «Salí al patio. Empezó a llover. Volví al aula».'],
-    ['Recupera la etiqueta', ['Lee las dos partes', 'Únelas en una palabra', 'Comprueba qué objeto nombra'], 'Ejemplo: «abre» + «latas» → «abrelatas».'],
-    ['Descubre quién habla', ['Localiza quién cuenta el suceso', 'Comprueba si se incluye', 'Elige el pronombre'], 'Ejemplo: «Nora y yo recogimos las hojas» → «Nosotras recogimos las hojas».'],
-    ['Escribe tu página', ['Cuándo y dónde pasó', 'Qué ocurrió', 'Cómo terminó'], 'Ejemplo: «Ayer preparé una cometa. El viento se la llevó. La encontré junto a un banco».']
-  ]
-  let stage = 0
+  const story = 'Soy Ada. El sábado llevé una linterna al huerto del colegio. Cuando se apagó la luz del cobertizo, Joel y yo iluminamos el camino con ella. Después dibujé lo ocurrido en mi cuaderno.'
+  const steps = ['Busca en el huerto','Reconstruye la historia','Monta la etiqueta','Descubre quién habla','Escribe tu página']
+  const hints = ['Necesitas un objeto que dé luz y otro en el que puedas dibujar.','Busca en el relato qué ocurre al principio, en medio y al final.','Une dos palabras sin guion: la primera dice lo que hace el objeto.','Busca un pronombre que incluya a Ada, la persona que habla.','Cuenta cuándo pasó, qué ocurrió y cómo terminó.']
+  const first = []
+  let stage=0
   function go() {
     box.replaceChildren()
-    const banner = make('div', '')
-    banner.className = 'lantern-banner'
-    banner.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" focusable="false" viewBox="0 0 56 56"><path fill="#fff3c9" stroke="#142c47" stroke-width="4" stroke-linejoin="round" d="M12 14h25l9 8v22H12z"/><path fill="#d58b18" d="M15 17h7v24h-7z"/><path stroke="#142c47" stroke-width="3" d="M26 26h13m-13 7h13"/><path fill="#f3a528" d="M45 6h4v11h-4zM41 10h12v4H41z"/></svg>')
-    make('strong', 'Misión · Rescata el cuaderno de Ada', banner)
-    const head = make('h3', (stage + 1) + ' de ' + pages.length + ' · ' + pages[stage][0])
-    head.tabIndex = -1
-    make('p', 'Práctica: esta misión no suma puntos ni monedas.')
-    const tray = make('div', '')
-    tray.className = 'lantern-scenes'
-    const guide = make('details', '')
-    guide.className = 'lantern-guide'
-    make('summary', 'Abrir cuaderno de pistas', guide)
-    const flow = make('ol', '', guide)
-    pages[stage][1].forEach(step => make('li', step, flow))
-    make('p', pages[stage][2], guide)
-    const result = make('p', '')
-    result.setAttribute('role','status')
-    let unlocked = false
-    const next = button('Siguiente escena', () => { if (unlocked && stage < 3) { stage++; go() } })
-    next.hidden = true
-    if (stage < 3) box.append(next)
-    function win(message) {
-      unlocked = true
-      result.textContent = message
-      next.hidden = false
-      next.focus()
+    const banner=make('div','');banner.className='lantern-banner lantern-world-header'
+    const kids=make('img','',banner);kids.src='ninos-leyendo.png';kids.alt='';kids.width=96;kids.height=66
+    const copy=make('div','',banner);make('strong','Misión · Rescata el cuaderno de Ada',copy)
+    const progress=make('p','',copy)
+    function updateProgress() { progress.textContent='Actividad '+(stage+1)+' de '+steps.length+' · Aciertos a la primera: '+first.filter(Boolean).length+' de '+first.length }
+    updateProgress()
+    const head=make('h3',steps[stage]);head.tabIndex=-1
+    make('p','Práctica local: sin puntos oficiales, monedas ni ranking.').className='lantern-local-notice'
+    const tray=make('div','');tray.className='lantern-scenes'
+    const guide=make('details','');guide.className='lantern-guide'
+    make('summary','¿Quieres una pista?',guide);make('p',hints[stage],guide)
+    const result=make('p','');result.setAttribute('role','status')
+    let unlocked=false
+    const next=button('Siguiente reto',()=>{if(unlocked&&stage<4){stage++;go()}})
+    next.hidden=true;if(stage<4)box.append(next)
+    function verify(success,yes,no) {
+      if(unlocked)return
+      if(first[stage]===undefined)first[stage]=success
+      updateProgress();result.textContent=success?yes:no
+      if(success){unlocked=true;tray.querySelectorAll('button').forEach(b=>b.disabled=true);next.hidden=false;next.focus()}
     }
-    function choose(choices, correct, message, clue) {
-      const row = shuffled(choices).map(value => button(value, () => {
-        if (unlocked) return
-        if (value !== correct) { result.textContent = clue; return }
-        row.forEach(control => { control.disabled = true })
-        win(message)
-      }))
-      tray.append(...row)
+    function illustrated(label,key,action) {
+      const control=button(label,action);control.prepend(art(key));control.classList.add('lantern-tile');return control
     }
-    if (stage === 0) {
-      make('p', 'Soy Ada. El sábado llevé una linterna al huerto del colegio. Cuando se apagó la luz del cobertizo, Joel y yo iluminamos el camino con ella. Después dibujé lo ocurrido en mi cuaderno.', tray)
-      make('p', 'Pulsa las tres escenas según ocurrieron.', tray)
-      let cursor = 0
-      const chosen = make('ol', '', tray)
-      chosen.setAttribute('aria-label','Escenas ordenadas')
-      const row = [2,0,1].map(i => button(stories[i], () => {
-        if (i !== cursor) { result.textContent = 'Esa escena va en otro momento. Busca qué ocurrió ahora.'; return }
-        row.find(control => control.textContent === stories[i]).disabled = true
-        make('li', stories[i], chosen)
-        cursor++
-        if (cursor === stories.length) win('¡Historia recuperada! Ya se entiende qué pasó primero, después y al final.')
-        else {
-          result.textContent = 'Escena ' + cursor + ' guardada. Busca la siguiente.'
-          row.find(control => !control.disabled)?.focus()
-        }
+    if(stage===0){
+      make('p','Antes de entrar al cobertizo, localiza la linterna y el cuaderno. Selecciona dos objetos y comprueba.',tray)
+      const board=make('div','',tray);board.className='lantern-hunt lantern-interactive-picture';board.setAttribute('role','group');board.setAttribute('aria-label','Objetos en el huerto');board.append(scenePicture('huerto'))
+      const picked=new Set()
+      for(const [key,label,left,top] of [['regadera','Regadera',82,55],['maceta','Maceta',92,67],['linterna','Linterna',55,73],['cuaderno','Cuaderno',84,81]]){
+        const control=button('?',()=>{
+          if(unlocked)return
+          if(!picked.has(key)&&picked.size===2){result.textContent='Ya hay dos objetos. Quita uno antes de elegir otro.';return}
+          picked.has(key)?picked.delete(key):picked.add(key)
+          control.setAttribute('aria-pressed',String(picked.has(key)))
+          control.textContent=picked.has(key)?'✓':'?'
+          result.textContent=label+(picked.has(key)?' en la mochila. ':' fuera de la mochila. ')+picked.size+' de 2 objetos.'
+        })
+        control.className='lantern-spot'
+        control.style.left=left+'%';control.style.top=top+'%'
+        control.setAttribute('aria-label',label);control.title=label
+        control.setAttribute('aria-pressed','false');board.append(control)
+      }
+      tray.append(button('Comprobar objetos',()=>{
+        if(picked.size!==2){result.textContent='Selecciona exactamente dos objetos.';return}
+        verify(picked.has('linterna')&&picked.has('cuaderno'),'¡Equipo recuperado! Ya puedes leer lo que escribió Ada.','Esos no son los dos objetos. Revisa qué sirve para iluminar y dónde puede dibujar Ada.')
       }))
-      tray.append(...row)
-    } else if (stage === 1) {
-      make('p', 'En el estuche hay un objeto que une «saca» y «puntas». ¿Qué palabra va en la etiqueta?', tray)
-      choose(['sacapunta','sacapuntas','saca-puntas'],'sacapuntas','¡Etiqueta lista! «Sacapuntas» se escribe en una sola palabra.','Lee «saca» y «puntas» juntas y conserva las dos partes.')
-    } else if (stage === 2) {
-      make('p', 'Sustituye «Joel y yo» en «Joel y yo iluminamos el camino».', tray)
-      choose(['Ellos','Vosotros','Nosotros'],'Nosotros','¡Bien visto! Ada se incluye en el grupo: «Nosotros iluminamos el camino».','Ada también iluminó el camino. El pronombre ha de incluir a quien habla.')
+    } else if(stage===1){
+      make('blockquote',story,tray)
+      make('p','Pulsa las escenas en el orden de la historia. Puedes deshacer antes de comprobar.',tray)
+      const scenes=[['huerto','Llevé una linterna al huerto.'],['apagado','Se apagó la luz del cobertizo.'],['dibujo','Dibujé lo ocurrido.']]
+      const picked=[]
+      const list=make('ol','',tray);list.setAttribute('aria-label','Tu orden')
+      const tiles=make('div','',tray);tiles.className='lantern-tile-grid lantern-comic-tiles'
+      const controls=[2,0,1].map(i=>{
+        const tile=button(scenes[i][1],()=>{picked.push(i);refresh();(controls.find(c=>!c.disabled)||check).focus()})
+        tile.className='lantern-tile';tile.prepend(scenePicture(scenes[i][0]))
+        tiles.append(tile);return tile
+      })
+      const undo=button('Deshacer último',()=>{picked.pop();refresh();(undo.disabled?controls.find(c=>!c.disabled):undo)?.focus()})
+      const check=button('Comprobar orden',()=>{if(picked.length<3){result.textContent='Falta alguna escena.';return}verify(picked.join(',')==='0,1,2','¡Historia recuperada! Has colocado el inicio, el problema y el final.','Todavía no: vuelve al relato y deshaz lo que necesites.')})
+      tray.append(undo,check)
+      function refresh(){list.replaceChildren();picked.forEach(i=>make('li',scenes[i][1],list));[2,0,1].forEach((i,j)=>controls[j].disabled=picked.includes(i));undo.disabled=!picked.length}
+      refresh()
+    } else if(stage===2){
+      make('p','Forma el nombre del objeto que deja los lápices con punta. Pulsa dos fichas en orden.',tray)
+      const word=make('output','Tu palabra: …',tray);word.className='lantern-word';word.setAttribute('aria-live','polite')
+      const selected=[]
+      const tiles=make('div','',tray);tiles.className='lantern-tile-grid'
+      const controls=['puntas','lápiz','saca','goma'].map(part=>{
+        const control=button(part,()=>{if(selected.length<2){selected.push(part);refresh()}});tiles.append(control);return control
+      })
+      const undo=button('Quitar última ficha',()=>{selected.pop();refresh();if(undo.disabled)controls[0].focus()})
+      tray.append(undo,button('Comprobar palabra',()=>{
+        if(selected.length<2){result.textContent='Elige dos fichas.';return}
+        verify(selected.join('')==='sacapuntas','¡Etiqueta lista! Sacapuntas se escribe en una sola palabra.','Lee las dos partes juntas. ¿Cuál dice lo que hace y cuál indica qué saca?')
+      }))
+      function refresh(){word.textContent='Tu palabra: '+(selected.join('')||'…');undo.disabled=!selected.length}
+      refresh()
+    } else if(stage===3){
+      make('p','En «Joel y yo iluminamos el camino», ¿qué pronombre puede sustituir «Joel y yo»?',tray)
+      const picture=scenePicture('camino');picture.classList.add('lantern-character-scene');tray.append(picture)
+      const tiles=make('div','',tray);tiles.className='lantern-tile-grid'
+      for(const [name,caption] of [['Ellos','Un grupo del que Ada no forma parte'],['Vosotros','Un grupo al que Ada habla'],['Nosotros','Ada y alguien más']]){
+        const control=illustrated(name,'grupo',()=>verify(name==='Nosotros','¡Bien visto! Ada se incluye: «Nosotros iluminamos el camino».','Ada también iluminó el camino. Elige un grupo que la incluya.'))
+        make('small',caption,control);tiles.append(control)
+      }
     } else {
-      make('p', 'Inventa una anécdota en tres frases. Cuéntala como si te hubiera ocurrido a ti. No escribas nombres completos ni datos personales: el texto no se guarda.', tray)
-      const label = make('label','Mi anécdota',tray)
-      const draft = make('textarea','',label)
-      draft.className = 'lantern-note'
-      draft.rows = 4
-      tray.append(button('Revisar mi página', () => {
-        result.textContent = draft.value.trim() ? 'Lista de revisión: ¿usaste la primera persona? ¿Se entiende cuándo pasó, qué ocurrió y cómo terminó?' : 'Escribe al menos una frase para empezar.'
-      }),button('Volver a jugar', () => { stage = 0; go() }))
+      make('p','Inventa una anécdota en tres frases, en primera persona. No escribas nombres completos ni datos personales: el texto no se guarda.',tray)
+      const label=make('label','Mi anécdota',tray);const draft=make('textarea','',label);draft.className='lantern-note';draft.rows=4
+      tray.append(button('Revisar mi página',()=>{result.textContent=draft.value.trim()?'Comprueba: ¿usaste la primera persona? ¿Se entiende cuándo pasó, qué ocurrió y cómo terminó?':'Escribe al menos una frase.'}),button('Volver a jugar',()=>{first.length=0;stage=0;go()}))
     }
     head.focus()
   }
-  exercise.append(box)
-  go()
+  exercise.append(box);go()
 }
 function render() {
   clearInterval(dictationClockInterval)
