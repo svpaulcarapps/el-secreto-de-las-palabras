@@ -209,6 +209,9 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 <section id="activity" hidden><button id="switch">Cambiar de juego</button><h2 id="title" tabindex="-1"></h2><div id="exercise"></div><p id="feedback" role="status"></p></section>
 </div></main>
 <footer><strong>★ El secreto de las palabras</strong><span>Lee. Escucha. Descubre.</span><span>Creador: Carlos Mercader Conesa</span></footer>
+<style>
+.lantern-mission{display:grid;gap:.8rem;text-align:left;max-width:48rem;margin:auto}.lantern-mission h3,.lantern-mission p{margin:0}.lantern-banner{display:flex;align-items:center;gap:.8rem;border:2px solid #c79443;border-radius:14px;background:#ffe9af;color:#142c47;padding:.65rem .85rem}.lantern-banner svg{width:3.5rem;height:3.5rem;flex:none}.lantern-scenes{display:grid;gap:.55rem}.lantern-scenes button{min-height:44px;text-align:left}.lantern-guide{background:#e8f3ff;border:1px solid #85afd3;color:#142c47;border-radius:12px;padding:.65rem .85rem}.lantern-guide summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.lantern-guide ol{display:flex;flex-wrap:wrap;gap:.5rem;padding-left:1.55rem}.lantern-guide li{padding-right:1rem}.lantern-note{width:100%;min-height:7rem;box-sizing:border-box;font:inherit}.lantern-mission :focus-visible{outline:3px solid #254376;outline-offset:3px}
+</style>
 <script src="unidades-iniciales.js?v=1"></script>
 <script>
 const byId = id => document.getElementById(id)
@@ -303,6 +306,12 @@ const courses = {
   'Escribe tu poema': [],
   'Teoría': []
       }
+    },
+    {
+      title: '4. El regalo de tu vida',
+      description: 'Misión de práctica: ordena una historia, combina palabras y escribe en primera persona. No suma puntos ni monedas.',
+      practiceOnly: true,
+      activities: { 'El cuaderno de la linterna': [] }
     }
   ]
 }
@@ -311,7 +320,7 @@ const icons = {
   'Adjetivos en acción': 6, 'Pon el punto': 5, 'Palabras grandes y pequeñas': 7, 'Describe tu avatar': 3,
   'Campos semánticos': 7, 'Sustantivos colectivos': 6,
   'Lecturas comprensivas': 4, 'Ortografía': 5, 'Sustantivos': 6,
-  'Tipos de texto': 7, 'Completa el poema': 3, 'Escribe tu poema': 3, 'Tipos de rima': 3, 'Detective de faltas': 6, 'Ordena los versos': 8, 'Dictado en audio': 8, 'Teoría': 9
+  'Tipos de texto': 7, 'Completa el poema': 3, 'Escribe tu poema': 3, 'Tipos de rima': 3, 'Detective de faltas': 6, 'Ordena los versos': 8, 'Dictado en audio': 8, 'Teoría': 9, 'El cuaderno de la linterna': 8
 }
 function addIcon(control, index) {
   const icon = document.createElement('span')
@@ -573,7 +582,8 @@ const descriptions = {
   'Ordena los versos':'Reconstruye el poema paso a paso.',
   'Escribe tu poema':'Inventa y revisa cuatro versos.',
   'Dictado en audio':'Escucha y escribe a tu ritmo.',
-  'Teoría':'Repasa las ideas de la unidad.'
+  'Teoría':'Repasa las ideas de la unidad.',
+  'El cuaderno de la linterna':'Recupera tres escenas del cuaderno de Ada. Incluye una guía de pistas.'
 }
 const nav = byId('games')
 const exercise = byId('exercise')
@@ -686,8 +696,9 @@ function selectUnit(unit, course, unitIndex) {
   byId('unit-description').textContent = unit.description
   const levelNav = byId('levels')
   levelNav.replaceChildren()
+  levelNav.hidden = Boolean(unit.practiceOnly)
   const drawLinks = () => {
-  byId('level-help').textContent = levelHelp[level]
+  byId('level-help').textContent = unit.practiceOnly ? '' : levelHelp[level]
   nav.replaceChildren()
   if (Object.keys(activities).some(name => activities[name].length)) {
     const random = button('Actividad al azar', () => {
@@ -853,12 +864,111 @@ function addReplay(label) {
     }))
   }
 }
+function renderLanternMission() {
+  const box = document.createElement('section')
+  box.className = 'lantern-mission'
+  const make = (tag, text, into = box) => {
+    const node = document.createElement(tag)
+    node.textContent = text
+    into.append(node)
+    return node
+  }
+  const stories = [
+    'Llevé una linterna al huerto del colegio.',
+    'Se apagó la luz del cobertizo.',
+    'Dibujé lo ocurrido en mi cuaderno.'
+  ]
+  const pages = [
+    ['Reconstruye la historia', ['Qué ocurrió primero', 'Qué cambió después', 'Cómo acabó'], 'Ejemplo: «Salí al patio. Empezó a llover. Volví al aula».'],
+    ['Recupera la etiqueta', ['Lee las dos partes', 'Únelas en una palabra', 'Comprueba qué objeto nombra'], 'Ejemplo: «abre» + «latas» → «abrelatas».'],
+    ['Descubre quién habla', ['Localiza quién cuenta el suceso', 'Comprueba si se incluye', 'Elige el pronombre'], 'Ejemplo: «Nora y yo recogimos las hojas» → «Nosotras recogimos las hojas».'],
+    ['Escribe tu página', ['Cuándo y dónde pasó', 'Qué ocurrió', 'Cómo terminó'], 'Ejemplo: «Ayer preparé una cometa. El viento se la llevó. La encontré junto a un banco».']
+  ]
+  let stage = 0
+  function go() {
+    box.replaceChildren()
+    const banner = make('div', '')
+    banner.className = 'lantern-banner'
+    banner.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" focusable="false" viewBox="0 0 56 56"><path fill="#fff3c9" stroke="#142c47" stroke-width="4" stroke-linejoin="round" d="M12 14h25l9 8v22H12z"/><path fill="#d58b18" d="M15 17h7v24h-7z"/><path stroke="#142c47" stroke-width="3" d="M26 26h13m-13 7h13"/><path fill="#f3a528" d="M45 6h4v11h-4zM41 10h12v4H41z"/></svg>')
+    make('strong', 'Misión · Rescata el cuaderno de Ada', banner)
+    const head = make('h3', (stage + 1) + ' de ' + pages.length + ' · ' + pages[stage][0])
+    head.tabIndex = -1
+    make('p', 'Práctica: esta misión no suma puntos ni monedas.')
+    const tray = make('div', '')
+    tray.className = 'lantern-scenes'
+    const guide = make('details', '')
+    guide.className = 'lantern-guide'
+    make('summary', 'Abrir cuaderno de pistas', guide)
+    const flow = make('ol', '', guide)
+    pages[stage][1].forEach(step => make('li', step, flow))
+    make('p', pages[stage][2], guide)
+    const result = make('p', '')
+    result.setAttribute('role','status')
+    let unlocked = false
+    const next = button('Siguiente escena', () => { if (unlocked && stage < 3) { stage++; go() } })
+    next.hidden = true
+    if (stage < 3) box.append(next)
+    function win(message) {
+      unlocked = true
+      result.textContent = message
+      next.hidden = false
+      next.focus()
+    }
+    function choose(choices, correct, message, clue) {
+      const row = shuffled(choices).map(value => button(value, () => {
+        if (unlocked) return
+        if (value !== correct) { result.textContent = clue; return }
+        row.forEach(control => { control.disabled = true })
+        win(message)
+      }))
+      tray.append(...row)
+    }
+    if (stage === 0) {
+      make('p', 'Soy Ada. El sábado llevé una linterna al huerto del colegio. Cuando se apagó la luz del cobertizo, Joel y yo iluminamos el camino con ella. Después dibujé lo ocurrido en mi cuaderno.', tray)
+      make('p', 'Pulsa las tres escenas según ocurrieron.', tray)
+      let cursor = 0
+      const chosen = make('ol', '', tray)
+      chosen.setAttribute('aria-label','Escenas ordenadas')
+      const row = [2,0,1].map(i => button(stories[i], () => {
+        if (i !== cursor) { result.textContent = 'Esa escena va en otro momento. Busca qué ocurrió ahora.'; return }
+        row.find(control => control.textContent === stories[i]).disabled = true
+        make('li', stories[i], chosen)
+        cursor++
+        if (cursor === stories.length) win('¡Historia recuperada! Ya se entiende qué pasó primero, después y al final.')
+        else {
+          result.textContent = 'Escena ' + cursor + ' guardada. Busca la siguiente.'
+          row.find(control => !control.disabled)?.focus()
+        }
+      }))
+      tray.append(...row)
+    } else if (stage === 1) {
+      make('p', 'En el estuche hay un objeto que une «saca» y «puntas». ¿Qué palabra va en la etiqueta?', tray)
+      choose(['sacapunta','sacapuntas','saca-puntas'],'sacapuntas','¡Etiqueta lista! «Sacapuntas» se escribe en una sola palabra.','Lee «saca» y «puntas» juntas y conserva las dos partes.')
+    } else if (stage === 2) {
+      make('p', 'Sustituye «Joel y yo» en «Joel y yo iluminamos el camino».', tray)
+      choose(['Ellos','Vosotros','Nosotros'],'Nosotros','¡Bien visto! Ada se incluye en el grupo: «Nosotros iluminamos el camino».','Ada también iluminó el camino. El pronombre ha de incluir a quien habla.')
+    } else {
+      make('p', 'Inventa una anécdota en tres frases. Cuéntala como si te hubiera ocurrido a ti. No escribas nombres completos ni datos personales: el texto no se guarda.', tray)
+      const label = make('label','Mi anécdota',tray)
+      const draft = make('textarea','',label)
+      draft.className = 'lantern-note'
+      draft.rows = 4
+      tray.append(button('Revisar mi página', () => {
+        result.textContent = draft.value.trim() ? 'Lista de revisión: ¿usaste la primera persona? ¿Se entiende cuándo pasó, qué ocurrió y cómo terminó?' : 'Escribe al menos una frase para empezar.'
+      }),button('Volver a jugar', () => { stage = 0; go() }))
+    }
+    head.focus()
+  }
+  exercise.append(box)
+  go()
+}
 function render() {
   clearInterval(dictationClockInterval)
   stopAudio()
   byId('title').textContent = active
   feedback.textContent = ''
   exercise.replaceChildren()
+  if (active === 'El cuaderno de la linterna') { renderLanternMission(); return }
   if (active === 'Describe tu avatar') {
     paragraph('Inventa un personaje. Preséntalo y describe su aspecto, su ropa, su forma de ser y algo que le guste hacer.')
     const label = document.createElement('label')
