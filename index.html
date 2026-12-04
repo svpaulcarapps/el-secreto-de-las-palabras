@@ -245,6 +245,7 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 .lantern-mission{display:grid;gap:.8rem;text-align:left;max-width:48rem;margin:auto}.lantern-mission h3,.lantern-mission p{margin:0}.lantern-banner{display:flex;align-items:center;gap:.8rem;border:2px solid #c79443;border-radius:14px;background:#ffe9af;color:#142c47;padding:.65rem .85rem}.lantern-banner svg{width:3.5rem;height:3.5rem;flex:none}.lantern-scenes{display:grid;gap:.55rem}.lantern-scenes button{min-height:44px;text-align:left}.lantern-guide{background:#e8f3ff;border:1px solid #85afd3;color:#142c47;border-radius:12px;padding:.65rem .85rem}.lantern-guide summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.lantern-guide ol{display:flex;flex-wrap:wrap;gap:.5rem;padding-left:1.55rem}.lantern-guide li{padding-right:1rem}.lantern-note{width:100%;min-height:7rem;box-sizing:border-box;font:inherit}.lantern-mission :focus-visible{outline:3px solid #254376;outline-offset:3px}
 </style>
 <script src="unidades-iniciales.js?v=1"></script>
+<script src="temas-cursos.js?v=1"></script>
 <script>
 const byId = id => document.getElementById(id)
 const button = (label, action) => {
@@ -347,6 +348,7 @@ const courses = {
     }
   ]
 }
+for (const [course, units] of Object.entries(languageExtras.units)) (courses[course] ??= []).push(...units)
 const icons = {
   'Sinónimos y antónimos': 6, 'Mensajes y señales': 8, 'Lenguas y lugares': 4,
   'Adjetivos en acción': 6, 'Pon el punto': 5, 'Palabras grandes y pequeñas': 7, 'Describe tu avatar': 3,
@@ -440,6 +442,8 @@ const progressRoutes = {
   'Ortografía':'ortografia', 'Tipos de rima':'rima', 'Detective de faltas':'faltas',
   'Ordena los versos':'versos', 'Completa el poema':'completa', 'Dictado en audio':'dictado'
 }
+Object.assign(icons, languageExtras.icons)
+Object.assign(progressRoutes, languageExtras.routes)
 const teacherForm = byId('teacher-form')
 const reportStatus = byId('panel-content')
 const panelResults = byId('panel-results')
@@ -617,6 +621,7 @@ const descriptions = {
   'Teoría':'Repasa las ideas de la unidad.',
   'El cuaderno de la linterna':'Recupera tres escenas del cuaderno de Ada. Incluye una guía de pistas.'
 }
+Object.assign(descriptions, languageExtras.descriptions)
 const nav = byId('games')
 const exercise = byId('exercise')
 const feedback = byId('feedback')
