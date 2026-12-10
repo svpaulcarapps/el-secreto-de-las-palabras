@@ -223,6 +223,9 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 #feedback .ko .vulpi-bubble{border-color:#f0a35c;box-shadow:0 4px 0 #f5d2ad}#feedback .ko .vulpi-bubble:before{border-right-color:#f0a35c}
 #feedback .ok .vulpi-pose{animation:reto-pop .5s}
 #exercise .answers.big~.celebration-correct{display:none}
+.vulpi-bubble{display:flow-root}
+.reto-img{float:right;width:170px;height:170px;object-fit:cover;border-radius:18px;margin:-4px -6px 8px 16px;border:4px solid #fff;box-shadow:0 3px 10px rgba(80,50,10,.2);animation:reto-pop .45s}
+@media (max-width:560px){.vulpi-ask{flex-direction:column;align-items:flex-start;gap:4px}.vulpi-bubble{width:100%}.vulpi-bubble:before{left:34px;bottom:auto;top:-15px;border:12px solid transparent;border-bottom-color:inherit;border-top:0}#feedback .vulpi-ask{flex-direction:row;align-items:flex-end}#feedback .vulpi-bubble:before{display:none}.reto-img{float:none;display:block;width:100%;height:auto;aspect-ratio:1;margin:0 0 10px}}
 @keyframes reto-shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @keyframes reto-pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 @media (max-width:560px){.vulpi-pose{width:80px;height:80px;background-size:320px 80px}.vulpi-pose.p-wave{background-position:-80px 0}.vulpi-pose.p-win{background-position:-160px 0}.answers.big>button{flex:1 1 100%}}
@@ -282,6 +285,7 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 </style>
 <script src="unidades-iniciales.js?v=1"></script>
 <script src="temas-cursos.js?v=2"></script>
+<script src="retos-imagenes.js?v=1"></script>
 <script>
 const byId = id => document.getElementById(id)
 const button = (label, action) => {
@@ -1434,6 +1438,15 @@ function render() {
     exercise.append(reading, button('Escuchar lectura', () => speak(text)))
   }
   const [askBox, bubble] = vulpiBox('wave')
+  const contextPicture = (window.retoImagenes ?? {})[text]
+  if (contextPicture) {
+    const picture = document.createElement('img')
+    picture.className = 'reto-img'
+    picture.src = contextPicture
+    picture.alt = ''
+    picture.decoding = 'async'
+    bubble.append(picture)
+  }
   if (active !== 'Lecturas comprensivas' && text) {
     const quote = document.createElement('blockquote')
     quote.append(markKeyWords(text, question))
