@@ -192,7 +192,43 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 .hero-video-header button{min-height:44px;margin:0;padding:.4rem .8rem;border:1px solid #b0bfce;border-radius:.6rem;color:#fff;background:#234466;cursor:pointer}
 #hero-video-dialog video{display:block;width:100%;max-height:73dvh;background:#000}
 </style>
-<style>.rank-person{display:flex;align-items:center;gap:12px;min-width:0}.rank-avatar{flex:none;width:40px;height:60px}.rank-avatar svg{display:block;width:100%;height:100%}</style></head>
+<style>.rank-person{display:flex;align-items:center;gap:12px;min-width:0}.rank-avatar{flex:none;width:40px;height:60px}.rank-avatar svg{display:block;width:100%;height:100%}</style><style id="retos-peques">
+.reto-progress{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 16px}
+.reto-progress span{width:36px;height:36px;border-radius:50%;background:#ece3c9;color:#8a7a55;display:grid;place-items:center;font-weight:800;transition:transform .2s}
+.reto-progress span.done{background:#49a86a;color:#fff}
+.reto-progress span.current{background:#ffb93b;color:#3b2a00;transform:scale(1.18);box-shadow:0 0 0 4px #ffe6ac}
+.vulpi-ask{display:flex;gap:14px;align-items:flex-end;margin:10px 0 18px}
+.vulpi-pose{width:112px;height:112px;flex:none;background:url(vulpi-jr-portada.webp) no-repeat;background-size:448px 112px}
+.vulpi-pose.p-hips{background-position:0 0}.vulpi-pose.p-wave{background-position:-112px 0}.vulpi-pose.p-win{background-position:-224px 0}
+.vulpi-bubble{position:relative;flex:1;background:#fff;border:3px solid #ffcf6b;border-radius:22px;padding:16px 20px;font-size:1.3rem;line-height:1.45;box-shadow:0 4px 0 #f3dca4}
+.vulpi-bubble:before{content:"";position:absolute;left:-15px;bottom:22px;border:12px solid transparent;border-right-color:#ffcf6b;border-left:0}
+.vulpi-bubble blockquote{margin:0 0 8px;padding:0;background:none;font-size:1.45rem;font-weight:700}
+.vulpi-bubble p{margin:0}
+.vulpi-bubble mark{background:#ffe27a;border-radius:6px;padding:0 4px;color:inherit}
+.vulpi-listen{margin-top:10px;font-size:.95rem;background:#e7f0ff;border-color:#9db8e6}
+.answers.big{gap:14px;margin:8px 0}
+.answers.big>button{position:relative;font-size:1.4rem;min-width:170px;padding:18px 26px 18px 58px;border-radius:18px;border:3px solid var(--b);background:var(--c);box-shadow:0 5px 0 var(--b);text-align:left;transition:transform .12s}
+.answers.big>button:hover:not(:disabled){transform:translateY(-3px)}
+.answers.big>button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--b)}
+.answers.big>button:before{content:attr(data-letra);position:absolute;left:14px;top:50%;translate:0 -50%;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--b);display:grid;place-items:center;font-size:1rem}
+.answers.big>button:nth-of-type(4n+1){--c:#ffe7a6;--b:#e0ae3c}.answers.big>button:nth-of-type(4n+2){--c:#cdebff;--b:#5d9fd6}.answers.big>button:nth-of-type(4n+3){--c:#e4d7ff;--b:#9677d6}.answers.big>button:nth-of-type(4n+4){--c:#d4f2d3;--b:#55a65a}
+.answers.big>button.answer-wrong{--c:#ffd6d1;--b:#d9574a;animation:reto-shake .4s;outline:0;opacity:.75}
+.answers.big>button.answer-correct{--c:#9fe3a9;--b:#2f8f49;animation:reto-pop .45s;outline:0}
+.answers.big>button.answer-correct:after{content:"✔";margin-left:10px}
+.answers.big>button#next{--c:#ffb93b;--b:#c97f0a;padding-left:26px}
+.answers.big>button#next:before{display:none}
+#feedback .vulpi-ask{margin:14px 0 0}
+#feedback .vulpi-bubble{font-size:1.15rem;font-weight:600}
+#feedback .ok .vulpi-bubble{border-color:#6cc57f;box-shadow:0 4px 0 #bfe6c6}#feedback .ok .vulpi-bubble:before{border-right-color:#6cc57f}
+#feedback .ko .vulpi-bubble{border-color:#f0a35c;box-shadow:0 4px 0 #f5d2ad}#feedback .ko .vulpi-bubble:before{border-right-color:#f0a35c}
+#feedback .ok .vulpi-pose{animation:reto-pop .5s}
+#exercise .answers.big~.celebration-correct{display:none}
+@keyframes reto-shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes reto-pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (max-width:560px){.vulpi-pose{width:80px;height:80px;background-size:320px 80px}.vulpi-pose.p-wave{background-position:-80px 0}.vulpi-pose.p-win{background-position:-160px 0}.answers.big>button{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.answers.big>button,#feedback .vulpi-pose{animation:none!important}}
+</style>
+</head>
 <body>
 <header class="game-header"><a class="brand" href="./"><img src="logo-lengua.png" alt="" width="66" height="66"><span>Aventuras de Lengua<br><strong>El secreto de las palabras</strong></span></a><nav aria-label="Menú principal">
 <button id="sound" aria-pressed="true"><span class="glyph" aria-hidden="true">🔊</span>Sonido</button>
@@ -949,6 +985,50 @@ function speak(value, rate = 0.9, reportError = true) {
   if (reportError) utterance.onerror = () => { feedback.textContent = 'El audio no está disponible. Revisa la voz de español del navegador.' }
   speechSynthesis.speak(utterance)
 }
+function retoProgress(current, total) {
+  const bar = document.createElement('div')
+  bar.className = 'reto-progress'
+  bar.setAttribute('role', 'img')
+  bar.setAttribute('aria-label', 'Reto ' + (current + 1) + ' de ' + total)
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('span')
+    dot.className = i < current ? 'done' : i === current ? 'current' : ''
+    dot.textContent = i < current ? '★' : String(i + 1)
+    bar.append(dot)
+  }
+  exercise.append(bar)
+}
+function vulpiBox(pose, extraClass) {
+  const box = document.createElement('div')
+  box.className = 'vulpi-ask' + (extraClass ? ' ' + extraClass : '')
+  const fox = document.createElement('div')
+  fox.className = 'vulpi-pose p-' + pose
+  fox.setAttribute('aria-hidden', 'true')
+  const bubble = document.createElement('div')
+  bubble.className = 'vulpi-bubble'
+  box.append(fox, bubble)
+  return [box, bubble]
+}
+function vulpiFeedback(correct, text) {
+  const [box, bubble] = vulpiBox(correct ? 'win' : 'hips', correct ? 'ok' : 'ko')
+  bubble.textContent = text
+  feedback.replaceChildren(box)
+}
+function markKeyWords(quote, question) {
+  const source = question || quote.replace(/«[^»]*»/g, ' ')
+  const keys = new Set((source.match(/[\p{L}]{4,}/gu) ?? []).map(word => word.toLowerCase()))
+  const out = document.createDocumentFragment()
+  const hasQuote = /«[^»]*»/.test(quote)
+  if (!hasQuote && !question) { out.append(quote); return out }
+  let inside = !hasQuote
+  for (const part of quote.split(/([\p{L}]+|[«»])/u)) {
+    if (part === '«') inside = true
+    if (part === '»') inside = !hasQuote
+    if (inside && keys.has(part.toLowerCase())) { const mark = document.createElement('mark'); mark.textContent = part; out.append(mark) }
+    else out.append(part)
+  }
+  return out
+}
 function paragraph(value, tag = 'p') {
   const element = document.createElement(tag)
   element.textContent = value
@@ -1303,7 +1383,7 @@ function render() {
     addReplay('Volver a jugar')
     return
   }
-  paragraph('Reto ' + (round + 1) + ' de ' + questions.length)
+  retoProgress(round, questions.length)
   if (active === 'Ordena los versos') {
     addActivityScene(exercise,'orden')
     const [prompt, verses] = questions[round]
@@ -1352,10 +1432,26 @@ function render() {
     reading.append(poem)
     addExerciseArt(reading, text.startsWith('Un caracol') ? 'lectura-jardin.jpg' : 'lectura-biblioteca.jpg')
     exercise.append(reading, button('Escuchar lectura', () => speak(text)))
-  } else paragraph(text, 'blockquote')
-  if (question && !(level === 3 && correction)) paragraph(question)
+  }
+  const [askBox, bubble] = vulpiBox('wave')
+  if (active !== 'Lecturas comprensivas' && text) {
+    const quote = document.createElement('blockquote')
+    quote.append(markKeyWords(text, question))
+    bubble.append(quote)
+  }
+  if (question && !(level === 3 && correction)) {
+    const ask = document.createElement('p')
+    ask.textContent = question
+    bubble.append(ask)
+  }
+  if (bubble.childNodes.length) {
+    const listen = button('🔊 Escuchar', () => speak([active === 'Lecturas comprensivas' ? '' : text, question].filter(Boolean).join('. ')))
+    listen.className = 'vulpi-listen'
+    bubble.append(listen)
+    exercise.append(askBox)
+  }
   const answers = document.createElement('div')
-  answers.className = 'answers'
+  answers.className = 'answers big'
   if (level === 0 && active === 'Tipos de rima') paragraph('Pista: léelas en voz alta y compara los sonidos desde la vocal tónica.')
   if (level === 3 && correction) {
     const label = document.createElement('label')
@@ -1366,18 +1462,19 @@ function render() {
       const normalize = value => value.trim().replace(/[.,!?]+$/, '').normalize('NFC')
       const correct = normalize(input.value) === normalize(correction)
       if (input.value.trim()) recordAttempt(correct)
-      if (!correct) { feedback.textContent = 'Prueba otra vez.'; return }
-      feedback.textContent = '¡Correcto! ' + explanation
+      if (!correct) { vulpiFeedback(false, '¡Casi! Prueba otra vez.'); return }
+      vulpiFeedback(true, '¡Correcto! ' + explanation)
       if (!byId('next')) { const next = button('Siguiente reto', advance); next.id = 'next'; exercise.append(document.createTextNode(' '), next) }
     }))
     return
   }
   const order = shuffled(options.map((_, index) => index))
   for (const index of order) {
-    answers.append(button(options[index], () => {
+    const option = button(options[index], () => {
       recordAttempt(index === 0)
-      answers.children[order.indexOf(index)].classList.add(index === 0 ? 'answer-correct' : 'answer-wrong')
-      feedback.textContent = index === 0 ? '¡Correcto! ' + explanation : 'Prueba otra vez.'
+      option.classList.add(index === 0 ? 'answer-correct' : 'answer-wrong')
+      if (index !== 0) option.disabled = true
+      vulpiFeedback(index === 0, index === 0 ? '¡Correcto! ' + explanation : '¡Casi! Esa no es. Prueba otra vez.')
       if (index === 0 && !byId('next')) {
         readerPoints += 1
         try { localStorage.setItem('palabras-puntos', String(readerPoints)) } catch {}
@@ -1387,7 +1484,9 @@ function render() {
         answers.append(next)
         next.focus()
       }
-    }))
+    })
+    option.dataset.letra = 'ABCDEFGH'[answers.children.length]
+    answers.append(option)
   }
   exercise.append(answers)
 }
