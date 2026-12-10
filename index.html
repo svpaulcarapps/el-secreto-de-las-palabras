@@ -103,7 +103,7 @@ header .level-tag{display:inline-flex;align-items:center;justify-content:center;
 .dictation-controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.5rem}
 .dictation-status{min-height:1.4em;margin:.25rem 0}
 .celebration p{margin:.25rem 0}.completion-avatar{width:82px;flex:none;min-height:100px}
-.completion-avatar svg{display:block;width:100%;height:auto}
+.completion-avatar>svg{display:block;width:100%;height:auto}
 .completion-avatar .sprite-frame{visibility:hidden;animation:celebration-frame 1.6s steps(1,end) infinite}
 .completion-avatar .frame-1{animation-delay:.4s}.completion-avatar .frame-2{animation-delay:.8s}.completion-avatar .frame-3{animation-delay:1.2s}
 @keyframes celebration-frame{0%{visibility:visible}25%,100%{visibility:hidden}}
@@ -414,7 +414,7 @@ const tokenKey = 'oaoa-session'
 let token = sessionStorage.getItem(tokenKey) || sessionStorage.getItem('palabras-oaoa-token') || ''
 if (token) sessionStorage.setItem(tokenKey, token)
 sessionStorage.removeItem('palabras-oaoa-token')
-const avatarRenderer = () => import(oaoaBase + 'avatar.js?v=20261206-vulpi2')
+const avatarRenderer = () => import(oaoaBase + 'avatar.js?v=20261210-fotogramas')
 let playerAvatar
 async function loadPlayerAvatar() {
   if (!token) return {}
